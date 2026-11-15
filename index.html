@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Mustalah Flashcards — Ch 5–8</title>
+<style>
+  :root{
+    --bg:#0f1720; --card:#1c2a3a; --card2:#16222f; --ink:#eef3f7; --muted:#9fb2c3;
+    --accent:#f4b942; --chip:#243447; --good:#57d98d;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    height:100%;overscroll-behavior:none}
+  .wrap{max-width:640px;margin:0 auto;padding:12px 14px calc(16px + env(safe-area-inset-bottom));
+    display:flex;flex-direction:column;min-height:100%}
+  h1{font-size:17px;margin:2px 0 2px;font-weight:700;letter-spacing:.2px}
+  .sub{font-size:12px;color:var(--muted);margin-bottom:10px}
+  .filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .chip{border:1px solid #33465c;background:var(--chip);color:var(--muted);
+    border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer}
+  .chip.on{background:var(--accent);color:#16100a;border-color:var(--accent)}
+  .counter{font-size:12px;color:var(--muted);text-align:center;margin-bottom:8px}
+  .stage{flex:1;display:flex;align-items:stretch;perspective:1200px}
+  .card{position:relative;width:100%;min-height:52vh;cursor:pointer;
+    transform-style:preserve-3d;transition:transform .28s ease}
+  .card.flipped{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    border-radius:16px;padding:20px 18px;display:flex;flex-direction:column;
+    background:var(--card);border:1px solid #2b3d52;box-shadow:0 6px 24px rgba(0,0,0,.35);overflow-y:auto}
+  .face.back{transform:rotateY(180deg);background:var(--card2)}
+  .tag{align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;
+    color:#16100a;background:var(--accent);border-radius:6px;padding:3px 8px;margin-bottom:12px}
+  .tag.bonus{background:#8f7bd8;color:#fff}
+  .term{font-size:30px;font-weight:800;line-height:1.15;margin:auto 0}
+  .term small{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-top:8px}
+  .hint{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:11px;color:var(--muted)}
+  .ans{font-size:16px;line-height:1.5}
+  .ans b{color:var(--accent)}
+  .ans ul{margin:6px 0;padding-left:18px}
+  .ans li{margin-bottom:6px}
+  .controls{display:flex;gap:8px;margin-top:12px}
+  .btn{flex:1;border:1px solid #33465c;background:var(--chip);color:var(--ink);
+    border-radius:12px;padding:13px 0;font-size:15px;font-weight:700;cursor:pointer;text-align:center}
+  .btn:active{transform:scale(.97)}
+  .btn.shuffle{flex:.7;background:var(--good);border-color:var(--good);color:#0a1710}
+  .know{display:flex;gap:8px;margin-top:8px}
+  .know .btn{padding:10px 0;font-size:13px}
+  .btn.unsure{background:#3a2b2b;border-color:#5c3a3a;color:#f0a3a3}
+  .btn.got{background:#22382c;border-color:#3a5c48;color:#8fe0b3}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Mustalah al-Hadith — Exam Flashcards</h1>
+  <div class="sub">Ch 5–8 · Bayquniyyah series · tap card to flip</div>
+  <div class="filters" id="filters"></div>
+  <div class="counter" id="counter"></div>
+  <div class="stage">
+    <div class="card" id="card" onclick="flip()">
+      <div class="face front">
+        <span class="tag" id="ftag"></span>
+        <div class="term" id="fterm"></div>
+        <div class="hint">tap to flip</div>
+      </div>
+      <div class="face back">
+        <span class="tag" id="btag"></span>
+        <div class="ans" id="bans"></div>
+      </div>
+    </div>
+  </div>
+  <div class="controls">
+    <button class="btn" onclick="prev()">‹ Prev</button>
+    <button class="btn shuffle" onclick="shuffle()">Shuffle</button>
+    <button class="btn" onclick="next()">Next ›</button>
+  </div>
+  <div class="know">
+    <button class="btn unsure" onclick="mark(false)">Still unsure</button>
+    <button class="btn got" onclick="mark(true)">Got it</button>
+  </div>
+</div>
+<script>
+const CARDS = [
+{ch:"Ch 5", term:"Musnad", small:"مسند", ans:`<b>Definition:</b> a hadith whose chain is connected (no missing narrator) all the way up to the Prophet ﷺ — i.e. a connected <b>marfu'</b> report.<ul><li>Also used for books arranged by Companion (e.g. <i>Musnad</i> of Imam Ahmad).</li><li><b>Musnad vs muttasil:</b> every musnad is muttasil, but not every muttasil is musnad — muttasil also covers connected chains stopping at a Companion (mawquf) or Tabi'i (maqtu').</li></ul>`},
+{ch:"Ch 5", term:"Muttasil", small:"متصل — connected", ans:`<b>Definition:</b> a chain that is <b>connected/uninterrupted</b> — every narrator heard from the one above him.<ul><li>Applies whether the chain ends at the Prophet ﷺ (marfu'), a Companion (mawquf) or a Tabi'i (maqtu').</li><li>Opposite of the cut chains in ch 7 (munqati', mu'dal, mursal, mu'allaq).</li></ul>`},
+{ch:"Ch 5", term:"Musalsal", small:"مسلسل", ans:`<b>Definition:</b> a chain whose narrators share a <b>uniform manner or condition</b> in transmission — every narrator narrates the same way.<ul><li>Types: same <b>wording</b> (e.g. each says "sami'tu / I heard"), same <b>action</b> (e.g. each smiles / holds the student's hand), same <b>place or time</b> (e.g. all narrated it in Makkah / on a Friday).</li><li>Musalsal describes the chain's style; it is <b>not</b> by itself proof of authenticity.</li></ul>`},
+{ch:"Ch 6", term:"Gharib", small:"غريب — one narrator", ans:`<b>Definition:</b> a hadith narrated by only <b>ONE narrator</b> at some point (or all the way down) the chain.<ul><li>Ahad category — the smallest number of transmitters.</li><li>Being gharib doesn't by itself make it weak or authentic; each narrator is judged.</li></ul>`},
+{ch:"Ch 6", term:"Aziz", small:"عزيز — two narrators", ans:`<b>Definition:</b> a hadith narrated by <b>TWO narrators</b> (at each level).<ul><li>Between gharib (1) and mashhur (3+).</li><li>Still ahad; despite the name "strong/mighty", aziz is about <b>number</b>, not strength.</li></ul>`},
+{ch:"Ch 6", term:"Mashhur", small:"مشهور — three or more", ans:`<b>Definition:</b> a hadith narrated by <b>THREE or more</b> narrators — but not enough to reach mutawatir.<ul><li>"Well-known", widely transmitted.</li><li>Below mutawatir (numbers so large collusion is impossible). Order: gharib (1) → aziz (2) → mashhur (3+) → mutawatir.</li></ul>`},
+{ch:"Ch 7", term:"Mursal", small:"مرسل — cut at the Prophet's end", ans:`<b>Definition:</b> a <b>Tabi'i narrates directly from the Prophet ﷺ</b>, dropping the Companion between them — the cut is at the <b>end</b> of the chain.<ul><li>"A Tabi'i says: the Messenger of Allah ﷺ said…"</li><li><b>Ruling:</b> majority of muhaddithun — <b>rejected</b> (the dropped narrator is unknown, and he may not be a Companion); accepted by Abu Hanifah and Malik generally, and by the majority <b>when supported</b> (another chain narrates it, or it agrees with the practice/rulings of the scholars).</li></ul>`},
+{ch:"Ch 7", term:"Munqati'", small:"منقطع — broken in the middle", ans:`<b>Definition:</b> a chain with a break anywhere — <b>one narrator missing</b> (non-consecutively) in the middle of the chain, because a narrator never met/heard from the one above him.<ul><li><b>Ruling:</b> weak (da'if) — not evidence on its own.</li><li>Contrast: mursal = cut at the Prophet's end (Sahabi dropped); mu'dal = 2+ consecutive missing.</li></ul>`},
+{ch:"Ch 7", term:"Mu'dal", small:"معضل — two+ missing", ans:`<b>Definition:</b> a chain where <b>TWO or more consecutive narrators</b> are missing.<ul><li><b>Ruling:</b> weak — <b>worse than munqati'</b> (bigger gap).</li><li>"Perplexing" — the chain can't be climbed past the gap.</li></ul>`},
+{ch:"Ch 7", term:"Mudallas / Tadlis", small:"تدليس — concealment", ans:`<b>Definition:</b> a narrator <b>conceals a defect</b> in the chain while appearing sound.<ul><li><b>Type 1 — Tadlis al-isnad:</b> narrates from a shaykh he met something he did NOT hear from him, with vague wording ("from so-and-so") implying he heard it.</li><li><b>Type 2 — Tadlis al-shuyukh (al-taswiyah is related):</b> names his shaykh by an <b>unfamiliar name, kunyah or description</b> so people won't recognise the weak shaykh.</li><li><b>Ruling:</b> a known mudallis's "from" (mu'an'an) reports are <b>not accepted</b> unless he states clearly that he <b>heard</b> it (sama'/haddathana).</li></ul>`},
+{ch:"Ch 7", term:"Mu'an'an & Mu'annan", small:'معنعن "from" · معنّن "that"', ans:`<b>Mu'an'an:</b> chain narrated with <b>"an" (عن / from)</b> — "X FROM Y". <b>Mu'annan:</b> with <b>"anna" (أنّ / that)</b> — "X THAT Y said".<ul><li>Both use wording that doesn't explicitly state hearing, so acceptance has <b>two conditions:</b></li><li><b>1.</b> The narrator is <b>not a mudallis</b>.</li><li><b>2.</b> Meeting between the two narrators is established: <b>al-Bukhari</b> requires a <b>documented meeting (liqa')</b> proven; <b>Muslim</b> accepts them <b>living in the same era</b> (contemporaneity / possibility of meeting).</li></ul>`},
+{ch:"Ch 8", term:"Mubham", small:"مبهم — unnamed narrator", ans:`<b>Definition:</b> a narrator is <b>unnamed</b> — a vague word ("a man", "someone") instead of a name.<ul><li><b>In the chain (isnad):</b> if another chain names him → judge him normally. If no chain identifies him → <b>reject</b> (status unknown). Chain ambiguity doesn't automatically invalidate — it depends on whether it can be removed.</li><li><b>Unnamed Sahabi:</b> accepted by everyone — every Companion is 'adl.</li><li><b>Unnamed Tabi'i or below:</b> not accepted unless identified.</li><li><b>In the text (matn):</b> no disagreement — if the chain is authentic, accept it and ignore the unnamed person in the story.</li></ul>`},
+{ch:"Ch 8", term:"Shadh", small:"شاذ — the odd one out", ans:`<b>Definition:</b> a <b>reliable (thiqah) narrator contradicts</b> a group of reliable narrators — or one narrator <b>more reliable (awthaq)</b> than him.<ul><li>His lone version is <b>shadh</b> (odd).</li><li><b>Ruling:</b> <b>REJECTED (mardud)</b> — not used as evidence.</li><li>Keep paired with mahfuz: same report, shadh is the rejected side.</li></ul>`},
+{ch:"Ch 8", term:"Mahfuz", small:"محفوظ — the preserved", ans:`<b>Definition:</b> the <b>opposite side of shadh</b> — when a reliable narrator contradicts the more reliable / more numerous narrators, <b>their</b> version is mahfuz (preserved).<ul><li><b>Ruling:</b> <b>accepted</b> — used as evidence.</li><li>Pair: shadh = rejected odd version · mahfuz = accepted preserved version.</li></ul>`},
+{ch:"Bonus", term:"Majhool", small:"مجهول — unknown (not on your list)", ans:`Name known, but nothing else — no grading, teachers, students.<ul><li><b>Majhool al-'ayn</b> (identity unknown): only ONE person ever narrates from him → completely rejected; removed only if TWO trustworthy narrators identify him.</li><li><b>Majhool al-hal</b> (status unknown): details known but no scholar graded him → not accepted (majority).</li><li><b>Inward 'adalah unknown:</b> outwardly righteous, nothing documented → disagreement (some reject, some accept).</li></ul>`, bonus:true},
+{ch:"Bonus", term:"Mu'allaq", small:"معلق — cut at OUR end (not on your list)", ans:`Narrators omitted <b>consecutively from the beginning</b> of the chain — i.e. from the <b>collector's</b> end (mirror image of mursal).<ul><li><b>Ruling:</b> weak — EXCEPT in the two Sahihs: al-Nawawi's rule — mu'allaq reports in Bukhari/Muslim stated with <b>certainty (jazm, "he said")</b> carry the book's ruling; stated doubtfully ("it was said") are judged by their chain.</li></ul>`, bonus:true},
+{ch:"Bonus", term:"Maqlub", small:"مقلوب — inverted/swapped (not on your list)", ans:`Something <b>turned around</b> (qalb = to flip).<ul><li><b>In the chain:</b> swapping one narrator for another of the same generation, attaching a known chain to a different text, or flipping a name's order.</li><li><b>In the text:</b> swapping words (the "left hand / right hand" hadith flipped).</li><li><b>Rulings:</b> accidental — no sin, but frequent slips weaken his dabt; intentional to fake uniqueness — haram; intentional for testing — allowed (the Baghdad scholars' 100-chain test on al-Bukhari).</li></ul>`, bonus:true},
+{ch:"Bonus", term:"Quick contrasts", small:"last-look cram card", ans:`<ul><li><b>musnad vs muttasil:</b> musnad = connected <i>to the Prophet ﷺ</i>; muttasil = connected to <i>anyone</i> (Prophet, Companion or Tabi'i).</li><li><b>Numbers:</b> gharib 1 · aziz 2 · mashhur 3+ · mutawatir = masses.</li><li><b>Cuts:</b> mursal = Sahabi dropped (Prophet's end) · munqati' = 1 missing mid-chain · mu'dal = 2+ consecutive missing · mu'allaq = cut at the collector's end.</li><li><b>mu'an'an accepted if:</b> not a mudallis + meeting established (Bukhari: documented; Muslim: same era).</li><li><b>shadh vs mahfuz:</b> lone reliable vs more reliable → his = shadh (rejected), theirs = mahfuz (accepted).</li><li><b>tadlis:</b> isnad (hides a missed hearing) · shuyukh (disguises the shaykh's name).</li></ul>`, bonus:true}
+];
+const CHAPTERS = ["All","Ch 5","Ch 6","Ch 7","Ch 8","Bonus"];
+let filter = "All", order = [], idx = 0;
+const unsure = new Set();
+
+function buildOrder(){ order = CARDS.map((c,i)=>i).filter(i=>filter==="All"||CARDS[i].ch===filter); idx=0; }
+function buildFilters(){
+  const el = document.getElementById('filters'); el.innerHTML='';
+  CHAPTERS.forEach(ch=>{
+    const b=document.createElement('button'); b.className='chip'+(ch===filter?' on':''); b.textContent=ch;
+    b.onclick=()=>{filter=ch; buildOrder(); buildFilters(); render();};
+    el.appendChild(b);
+  });
+}
+function render(){
+  const card=document.getElementById('card'); card.classList.remove('flipped');
+  if(order.length===0){ document.getElementById('counter').textContent='no cards'; return; }
+  const c=CARDS[order[idx]];
+  document.getElementById('ftag').textContent=c.ch; document.getElementById('btag').textContent=c.ch;
+  document.getElementById('ftag').className='tag'+(c.bonus?' bonus':'');
+  document.getElementById('btag').className='tag'+(c.bonus?' bonus':'');
+  document.getElementById('fterm').innerHTML=c.term+'<small>'+(c.small||'')+'</small>';
+  document.getElementById('bans').innerHTML=c.ans;
+  let markNote = unsure.has(order[idx]) ? ' · ⚠ unsure' : '';
+  document.getElementById('counter').textContent=(idx+1)+' / '+order.length+' — '+c.ch+markNote;
+}
+function flip(){ document.getElementById('card').classList.toggle('flipped'); }
+function next(){ idx=(idx+1)%order.length; render(); }
+function prev(){ idx=(idx-1+order.length)%order.length; render(); }
+function shuffle(){
+  for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+  idx=0; render();
+}
+function mark(got){ const id=order[idx]; if(got) unsure.delete(id); else unsure.add(id); next(); }
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight')next(); if(e.key==='ArrowLeft')prev();
+  if(e.key===' '||e.key==='Enter'){e.preventDefault();flip();}
+});
+buildOrder(); buildFilters(); render();
+</script>
+</body>
+</html>
